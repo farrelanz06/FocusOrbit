@@ -27,6 +27,12 @@ export default function AppLayout() {
           gestureEnabled: false,
         }}
       />
+      <Stack.Screen
+        name="location"
+        options={{ title: "Mission Coordinates" }}
+      />
+      <Stack.Screen name="documents" options={{ title: "Mission Files" }} />
+      <Stack.Screen name="camera" options={{ title: "Mission Camera" }} />
     </Stack>
   );
 }

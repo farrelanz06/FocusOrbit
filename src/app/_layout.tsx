@@ -16,9 +16,9 @@ function RootNavigator() {
     const inAuthGroup = (segments as string[])[0] === "(auth)";
 
     if (!session && !inAuthGroup) {
-      router.replace("./(auth)/login"); // belum login -> ke login
+      router.replace("/(auth)/login"); // belum login -> ke login
     } else if (session && inAuthGroup) {
-      router.replace("./"); // sudah login -> masuk Home
+      router.replace("/(app)"); // sudah login -> Home di grup app
     }
   }, [session, isLoading, segments]);
 

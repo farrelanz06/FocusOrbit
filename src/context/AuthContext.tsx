@@ -1,14 +1,14 @@
 // MEMBER 3 — AuthContext: session global + langganan perubahan real-time
 import { Session, User } from "@supabase/supabase-js";
 import {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 interface AuthContextType {
   session: Session | null;
@@ -29,6 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return;
+    }
     // 1. Rehydration: saat app dibuka, baca session dari SecureStore
     supabase.auth
       .getSession()
@@ -49,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
+    if (!isSupabaseConfigured) return;
     await supabase.auth.signOut(); // session terhapus, listener di atas ikut terpanggil
   };
 

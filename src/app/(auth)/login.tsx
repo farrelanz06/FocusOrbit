@@ -1,19 +1,21 @@
 // MEMBER 2 — Login & Register dengan Supabase Auth
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
 } from "react-native";
 
-import { supabase } from "../../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../../lib/supabase";
 
 export default function Login() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [callsign, setCallsign] = useState("");
@@ -22,6 +24,14 @@ export default function Login() {
 
   const handleAuth = async () => {
     if (loading) return; // cegah submit ganda
+
+    if (!isSupabaseConfigured) {
+      Alert.alert(
+        "Supabase setup needed",
+        "Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to the project-root .env file, then restart Expo with: npx expo start --clear",
+      );
+      return;
+    }
 
     const cleanEmail = email.trim(); // buang spasi tak terlihat dari keyboard
     const cleanCallsign = callsign.trim();
@@ -59,11 +69,16 @@ export default function Login() {
       } else {
         // Sign In: kalau berhasil, AuthContext menangkap session
         // dan route guard di _layout memindahkan ke Home
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
           password,
         });
         if (error) throw error;
+        if (!data.session)
+          throw new Error(
+            "Login succeeded, but Supabase returned no active session.",
+          );
+        router.replace("/(app)");
       }
     } catch (error) {
       Alert.alert(
@@ -86,6 +101,13 @@ export default function Login() {
           ? "Enlist as a new astronaut"
           : "Sign in to your cockpit"}
       </Text>
+
+      {!isSupabaseConfigured && (
+        <Text accessibilityRole="alert" style={s.configNotice}>
+          Login needs Supabase settings. Add the two EXPO_PUBLIC values to the
+          project-root .env file, then restart Expo.
+        </Text>
+      )}
 
       <TextInput
         style={s.input}
@@ -122,7 +144,11 @@ export default function Login() {
       {loading ? (
         <ActivityIndicator size="large" color="#38BDF8" style={s.loader} />
       ) : (
-        <Pressable style={s.button} onPress={handleAuth} disabled={loading}>
+        <Pressable
+          style={[s.button, !isSupabaseConfigured && s.disabledButton]}
+          onPress={handleAuth}
+          disabled={loading}
+        >
           <Text style={s.buttonText}>
             {isRegistering ? "ENLIST AS ASTRONAUT" : "AUTHENTICATE & LAUNCH"}
           </Text>
@@ -177,6 +203,13 @@ const s = StyleSheet.create({
     marginTop: 6,
   },
   buttonText: { color: "white", fontWeight: "bold" },
+  disabledButton: { opacity: 0.65 },
+  configNotice: {
+    color: "#FBBF24",
+    textAlign: "center",
+    lineHeight: 21,
+    marginBottom: 18,
+  },
   loader: { marginTop: 10 },
   toggle: { color: "#38BDF8", textAlign: "center", marginTop: 20 },
 });

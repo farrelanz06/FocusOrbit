@@ -15,10 +15,15 @@ const formatTime = (totalSeconds: number) => {
 
 export default function Mission() {
   const router = useRouter();
-  const { task, planetId } = useLocalSearchParams<{
-    task: string;
-    planetId: string;
-  }>();
+  const { task, planetId, studyLocation, fileName, fileSize, fileType } =
+    useLocalSearchParams<{
+      task: string;
+      planetId: string;
+      studyLocation?: string;
+      fileName?: string;
+      fileSize?: string;
+      fileType?: string;
+    }>();
 
   const planet = planets.find((p) => p.id === Number(planetId));
 
@@ -46,10 +51,23 @@ export default function Mission() {
           planetName: planet.name,
           icon: planet.icon,
           duration: String(planet.duration),
+          studyLocation: studyLocation ?? "",
+          fileName: fileName ?? "",
+          fileSize: fileSize ?? "",
+          fileType: fileType ?? "",
         },
       });
     }
-  }, [secondsLeft]);
+  }, [
+    secondsLeft,
+    planet,
+    router,
+    task,
+    studyLocation,
+    fileName,
+    fileSize,
+    fileType,
+  ]);
 
   const abortMission = () => {
     Alert.alert("Abort Mission?", "Your progress will be lost.", [
@@ -81,10 +99,38 @@ export default function Mission() {
   return (
     <View style={styles.centerContainer}>
       <Text style={styles.planetEmoji}>{planet.icon}</Text>
+      <Text style={styles.brandEyebrow}>FOCUS SESSION IN PROGRESS</Text>
       <Text style={styles.title}>Journey to {planet.name}</Text>
-      <Text style={styles.subtitle}>Task: {task}</Text>
+      <Text style={styles.subtitle}>Current task: {task}</Text>
+      {!!studyLocation && (
+        <Text style={styles.subtitle}>Study spot: {studyLocation}</Text>
+      )}
+      {!!fileName && (
+        <Text style={styles.subtitle}>
+          Study material: {fileName}
+          {fileSize ? ` · ${(Number(fileSize) / 1024).toFixed(0)} KB` : ""}
+          {fileType ? ` · ${fileType}` : ""}
+        </Text>
+      )}
 
-      <Text style={styles.timerText}>{formatTime(secondsLeft)}</Text>
+      <View
+        style={{
+          alignSelf: "center",
+          minWidth: 220,
+          paddingVertical: 18,
+          paddingHorizontal: 24,
+          borderRadius: 18,
+          borderWidth: 1,
+          borderColor: "#263254",
+          backgroundColor: "#141C36",
+          marginBottom: 14,
+        }}
+      >
+        <Text style={styles.timerText}>{formatTime(secondsLeft)}</Text>
+        <Text style={styles.deviceText}>
+          {isRunning ? "Stay with one task" : "Session paused"}
+        </Text>
+      </View>
 
       <View style={styles.button}>
         <Button
@@ -101,7 +147,7 @@ export default function Mission() {
       <View style={styles.button}>
         <Button
           title="Skip to finish (demo)"
-          color="#555"
+          color="#687493"
           onPress={() => setSecondsLeft(0)}
         />
       </View>

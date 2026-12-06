@@ -6,11 +6,7 @@ import { Platform } from "react-native";
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Supabase URL / Anon Key belum diisi. Cek file .env lalu jalankan: npx expo start -c",
-  );
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 // Adapter: session Supabase disimpan di iOS Keychain / Android Keystore
 const ExpoSecureStoreAdapter = {
@@ -33,11 +29,18 @@ const WebStorageAdapter = {
   },
 };
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    storage: Platform.OS === "web" ? WebStorageAdapter : ExpoSecureStoreAdapter,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
+// Keep the app renderable if local Supabase config is missing. AuthContext and
+// the login page check isSupabaseConfigured before making any requests.
+export const supabase = createClient(
+  supabaseUrl || "https://configuration-missing.supabase.co",
+  supabaseAnonKey || "configuration-missing-anon-key",
+  {
+    auth: {
+      storage:
+        Platform.OS === "web" ? WebStorageAdapter : ExpoSecureStoreAdapter,
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
   },
-});
+);

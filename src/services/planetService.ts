@@ -5,7 +5,7 @@ import { delay } from "../utils/delay";
 const BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
 
 // Masukkan API key BARU yang kamu dapatkan.
-const API_KEY = "b1d513d0-8099-4b31-be69-9561b4cbe466";
+const API_KEY = "e386ed65-fb28-4954-9bef-9cf7c17d9b6e";
 
 // Membuat header untuk mengirim API key ke server.
 const buildHeaders = (): Record<string, string> => {
@@ -31,7 +31,7 @@ export function fetchPlanetInfo(
   apiId: string,
 ): Promise<ApiResponse<PlanetInfo>> {
   return new Promise((resolve, reject) => {
-    if (!API_KEY || API_KEY === "b1d513d0-8099-4b31-be69-9561b4cbe466") {
+    if (!API_KEY || API_KEY === "") {
       reject(new Error("API key belum diisi."));
       return;
     }

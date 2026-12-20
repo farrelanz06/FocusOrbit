@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { planets } from "../../data/planets";
+import { cancelScheduledNotification, scheduleMissionCompletionNotification } from "../../services/localNotificationService";
 import { styles } from "../../styles/styles";
 
 const formatTime = (totalSeconds: number) => {
@@ -29,6 +30,7 @@ export default function Mission() {
 
   const [secondsLeft, setSecondsLeft] = useState((planet?.duration ?? 0) * 60);
   const [isRunning, setIsRunning] = useState(true);
+  const [completionNotificationId, setCompletionNotificationId] = useState<string | null>(null);
 
   // useEffect #1: hitung mundur tiap 1 detik selama isRunning true
   useEffect(() => {
@@ -41,9 +43,38 @@ export default function Mission() {
     return () => clearInterval(interval); // cleanup
   }, [isRunning]);
 
+  // Keep the OS notification aligned with the remaining mission time.
+  // Pause cancels the old alert; resume schedules a new alert for the remaining time.
+  useEffect(() => {
+    let active = true;
+    const updateMissionAlert = async () => {
+      await cancelScheduledNotification(completionNotificationId);
+      if (!active) return;
+      setCompletionNotificationId(null);
+      if (isRunning && secondsLeft > 0) {
+        try {
+          const id = await scheduleMissionCompletionNotification(task ?? "your study task", secondsLeft, {
+            planetName: planet?.name ?? "Unknown planet",
+            icon: planet?.icon ?? "🪐",
+            duration: planet?.duration ?? 0,
+          });
+          if (active) setCompletionNotificationId(id);
+          else await cancelScheduledNotification(id);
+        } catch (error) {
+          console.warn("Could not schedule mission notification", error);
+        }
+      }
+    };
+    void updateMissionAlert();
+    return () => { active = false; };
+    // Deliberately schedule only when run/pause state changes, not every timer tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning]);
+
   // useEffect #2: ketika waktu habis -> replace ke Result
   useEffect(() => {
     if (planet && secondsLeft <= 0) {
+      void cancelScheduledNotification(completionNotificationId);
       router.replace({
         pathname: "/result",
         params: {
@@ -67,6 +98,7 @@ export default function Mission() {
     fileName,
     fileSize,
     fileType,
+    completionNotificationId,
   ]);
 
   const abortMission = () => {
@@ -76,6 +108,7 @@ export default function Mission() {
         text: "Abort",
         style: "destructive",
         onPress: () => {
+          void cancelScheduledNotification(completionNotificationId);
           // canGoBack: aman kalau halaman ini dibuka tanpa history
           if (router.canGoBack()) {
             router.back();

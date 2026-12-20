@@ -12,7 +12,7 @@ import {
 } from "react-native";
 
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import PlanetInfoCard from "../../components/PlanetInfoCard";
 import { useAuth } from "../../context/AuthContext";
@@ -26,7 +26,9 @@ export default function Index() {
 
   const [task, setTask] = useState("");
   const [selectedPlanet, setSelectedPlanet] = useState<Planet | null>(null);
-  const [tip, setTip] = useState("Choose a planet to see your mission tip.");
+  const tip = selectedPlanet
+    ? `Mission tip: ${selectedPlanet.name} = ${selectedPlanet.duration} minutes. Keep your phone away!`
+    : "Choose a planet to see your mission tip.";
   const [coordinates, setCoordinates] = useState<string | null>(null);
   const [studyFile, setStudyFile] = useState<{
     name: string;
@@ -86,14 +88,6 @@ export default function Index() {
       setDeviceBusy(false);
     }
   };
-
-  // useEffect: jalan setiap selectedPlanet berubah
-  useEffect(() => {
-    if (selectedPlanet === null) return;
-    setTip(
-      `Mission tip: ${selectedPlanet.name} = ${selectedPlanet.duration} minutes. Keep your phone away!`,
-    );
-  }, [selectedPlanet]);
 
   const selectPlanet = (planet: Planet) => {
     setSelectedPlanet(planet);
@@ -225,6 +219,13 @@ export default function Index() {
 
         <View style={styles.button}>
           <Button title="START FOCUS 🚀" onPress={startFocus} />
+        </View>
+
+        <View style={styles.button}>
+          <Button
+            title="NOTIFICATION TESTS 🔔"
+            onPress={() => router.push("/push")}
+          />
         </View>
 
         <View style={styles.button}>

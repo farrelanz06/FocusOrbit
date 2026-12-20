@@ -33,6 +33,7 @@ export default function AppLayout() {
       />
       <Stack.Screen name="documents" options={{ title: "Mission Files" }} />
       <Stack.Screen name="camera" options={{ title: "Mission Camera" }} />
+      <Stack.Screen name="push" options={{ title: "Notifications" }} />
     </Stack>
   );
 }

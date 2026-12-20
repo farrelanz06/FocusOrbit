@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Platform, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { IosAuthorizationStatus, type NotificationPermissionsStatus } from "expo-notifications";
 import * as Notifications from "expo-notifications";
 import { useAuth } from "../../context/AuthContext";
 import { registerForPushNotificationsAsync, sendExpoPushTest } from "../../services/pushNotificationService";
-import { cancelDailyStudyReminder, scheduleDailyStudyReminder, showImmediateStudyNotification } from "../../services/localNotificationService";
+import { cancelDailyStudyReminder, scheduleDailyStudyReminder, scheduleNotificationTest, showImmediateStudyNotification } from "../../services/localNotificationService";
+
+function getPermissionLabel(settings: NotificationPermissionsStatus): string {
+  if (settings.granted) return "Granted";
+  if (settings.ios?.status === IosAuthorizationStatus.PROVISIONAL) {
+    return "Provisional";
+  }
+  if (settings.canAskAgain === false) return "Blocked (enable in device Settings)";
+  return "Not granted";
+}
 
 export default function PushSettingsScreen() {
   const { user } = useAuth();
@@ -16,10 +26,18 @@ export default function PushSettingsScreen() {
     let mounted = true;
     void Notifications.getAllScheduledNotificationsAsync().then((items) => {
       if (mounted) setReminderEnabled(items.some((item) => item.content.data?.source === "daily-reminder"));
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      if (mounted) {
+        Alert.alert("Reminder status unavailable", error instanceof Error ? error.message : "Unknown error.");
+      }
+    });
     void Notifications.getPermissionsAsync().then((status) => {
-      if (mounted) setPermission(status.granted ? "Granted" : "Not granted");
-    }).catch(() => undefined);
+      if (mounted) setPermission(getPermissionLabel(status));
+    }).catch((error: unknown) => {
+      if (mounted) {
+        Alert.alert("Permission status unavailable", error instanceof Error ? error.message : "Unknown error.");
+      }
+    });
     return () => { mounted = false; };
   }, []);
 
@@ -29,7 +47,7 @@ export default function PushSettingsScreen() {
       const result = await registerForPushNotificationsAsync();
       setToken(result.token);
       const status = await Notifications.getPermissionsAsync();
-      setPermission(status.granted ? "Granted" : "Provisional");
+      setPermission(getPermissionLabel(status));
       Alert.alert("Device registered", `Push token generated for ${result.platform}.`);
     } catch (error) {
       Alert.alert("Registration failed", error instanceof Error ? error.message : "Unknown error.");
@@ -59,6 +77,15 @@ export default function PushSettingsScreen() {
     }
   };
 
+  const scheduleTest = async () => {
+    try {
+      await scheduleNotificationTest();
+      Alert.alert("Test scheduled", "A local notification will appear in about five seconds.");
+    } catch (error) {
+      Alert.alert("Could not schedule test", error instanceof Error ? error.message : "Unknown error.");
+    }
+  };
+
   const toggleReminder = async () => {
     setBusy(true);
     try {
@@ -77,7 +104,12 @@ export default function PushSettingsScreen() {
   };
 
   const shareToken = async () => {
-    if (token) await Share.share({ message: token });
+    if (!token) return;
+    try {
+      await Share.share({ message: token });
+    } catch (error) {
+      Alert.alert("Could not share token", error instanceof Error ? error.message : "Unknown error.");
+    }
   };
 
   return (
@@ -109,6 +141,7 @@ export default function PushSettingsScreen() {
         <Text style={styles.heading}>Local notification test</Text>
         <Text style={styles.subtitle}>Send an immediate on-device notification without using the remote push service.</Text>
         <View style={styles.button}><Button title="SEND LOCAL TEST NOTIFICATION" onPress={sendLocalTest} /></View>
+        <View style={styles.button}><Button title="SCHEDULE TEST IN 5 SECONDS" onPress={scheduleTest} /></View>
       </View>
 
       <View style={styles.card}>
@@ -120,7 +153,7 @@ export default function PushSettingsScreen() {
         </View>
       </View>
 
-      <Text style={styles.note}>Remote push delivery requires an Expo development or production build and valid APNs (iOS) / FCM v1 (Android) credentials. Never put Firebase service-account credentials in this app.</Text>
+      <Text style={styles.note}>Remote push requires an EAS project ID, an Expo development or production build, and valid APNs (iOS) / FCM v1 (Android) credentials. Android emulators need Google Play services. Never put Firebase service-account credentials in this app.</Text>
     </ScrollView>
   );
 }

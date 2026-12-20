@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { getPlanetInfo } from "../services/planetService";
-import { UserInfo } from "../types/userInfo";
+import { PlanetInfo } from "../types/planetInfo";
 import ErrorMessage from "./ErrorMessage";
 import Loading from "./Loading";
 
@@ -12,27 +12,32 @@ interface Props {
 }
 
 export default function PlanetInfoCard({ apiId }: Props) {
-  const [info, setInfo] = useState<UserInfo | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [loadState, setLoadState] = useState<{
+    apiId: string;
+    reloadKey: number;
+    info: PlanetInfo | null;
+    errorMessage: string | null;
+  } | null>(null);
 
-  // Jalan lagi setiap planet ganti (apiId) atau tombol "Try again" ditekan
   useEffect(() => {
-    let cancelled = false; // cegah hasil request lama menimpa yang baru
-
-    setLoading(true);
-    setErrorMessage(null);
+    let cancelled = false;
 
     getPlanetInfo(apiId)
       .then((result) => {
-        if (!cancelled) setInfo(result.data);
+        if (!cancelled) {
+          setLoadState({ apiId, reloadKey, info: result.data, errorMessage: null });
+        }
       })
-      .catch((error: Error) => {
-        if (!cancelled) setErrorMessage(error.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadState({
+            apiId,
+            reloadKey,
+            info: null,
+            errorMessage: error instanceof Error ? error.message : "Could not load planet data.",
+          });
+        }
       });
 
     return () => {
@@ -40,25 +45,30 @@ export default function PlanetInfoCard({ apiId }: Props) {
     };
   }, [apiId, reloadKey]);
 
-  if (loading) return <Loading />;
+  const hasCurrentResult =
+    loadState?.apiId === apiId && loadState.reloadKey === reloadKey;
+  if (!hasCurrentResult) return <Loading />;
 
-  if (errorMessage !== null) {
+  if (loadState.errorMessage !== null) {
     return (
       <ErrorMessage
-        message={errorMessage}
-        onRetry={() => setReloadKey(reloadKey + 1)}
+        message={loadState.errorMessage}
+        onRetry={() => setReloadKey((current) => current + 1)}
       />
     );
   }
 
+  const info = loadState.info;
   if (info === null) return null;
 
   return (
     <View style={s.card}>
       <Text style={s.title}>🛰️ Mission Data: {info.id}</Text>
-      <Text style={s.row}>Gravity: {info.name} m/s²</Text>
-      <Text style={s.row}>Radius: {info.username} km</Text>
-      <Text style={s.row}>Orbit period: {info.email} days</Text>
+      <Text style={s.row}>Gravity: {info.gravity} m/s²</Text>
+      <Text style={s.row}>Radius: {info.meanRadius} km</Text>
+      <Text style={s.row}>Orbit period: {info.orbitDays} days</Text>
+      <Text style={s.row}>Average temperature: {info.avgTempKelvin} K</Text>
+      <Text style={s.row}>Known moons: {info.moonCount}</Text>
     </View>
   );
 }

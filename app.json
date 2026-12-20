@@ -52,7 +52,15 @@
       "reactCompiler": true
     },
     "extra": {
-      "eas": {}
-    }
+      "eas": {
+        "projectId": "b5952c8d-42df-4582-b943-c96d888120e2"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "razky06"
   }
 }

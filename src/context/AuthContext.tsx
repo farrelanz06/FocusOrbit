@@ -26,18 +26,18 @@ const AuthContext = createContext<AuthContextType>({
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setIsLoading(false);
-      return;
-    }
+    if (!isSupabaseConfigured) return;
     // 1. Rehydration: saat app dibuka, baca session dari SecureStore
     supabase.auth
       .getSession()
       .then(({ data }) => setSession(data.session))
-      .catch(() => setSession(null))
+      .catch((error: unknown) => {
+        console.warn("Could not restore the saved session", error);
+        setSession(null);
+      })
       .finally(() => setIsLoading(false));
 
     // 2. Subscription: login, logout, dan refresh token langsung memperbarui session

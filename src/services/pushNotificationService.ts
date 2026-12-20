@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
-import * as Device from "expo-device";
+import { IosAuthorizationStatus } from "expo-notifications";
 import * as Notifications from "expo-notifications";
 import { configureNotificationChannels } from "./localNotificationService";
 
@@ -9,21 +9,18 @@ export interface PushRegistrationResult {
   platform: "ios" | "android";
 }
 
-/** Register this installation with Expo Push Service. A physical device is required. */
+/** Register this installation with Expo Push Service on a supported native target. */
 export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
-  if (!Device.isDevice) {
-    throw new Error("Push token registration requires a physical iPhone or Android device.");
-  }
   if (Platform.OS !== "ios" && Platform.OS !== "android") {
-    throw new Error("Push notifications are supported here only on iOS and Android.");
+    throw new Error("Push token registration is supported only on iOS and Android.");
   }
 
   await configureNotificationChannels();
   const current = await Notifications.getPermissionsAsync();
-  let granted = current.granted || current.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+  let granted = current.granted || current.ios?.status === IosAuthorizationStatus.PROVISIONAL;
   if (!granted) {
     const requested = await Notifications.requestPermissionsAsync();
-    granted = requested.granted || requested.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+    granted = requested.granted || requested.ios?.status === IosAuthorizationStatus.PROVISIONAL;
   }
   if (!granted) throw new Error("Notification permission was denied. Enable it in device Settings.");
 

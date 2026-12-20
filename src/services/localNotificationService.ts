@@ -1,3 +1,7 @@
+import {
+  AndroidImportance,
+  IosAuthorizationStatus,
+} from "expo-notifications";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
@@ -12,7 +16,7 @@ export async function configureNotificationChannels(): Promise<void> {
   await Notifications.setNotificationChannelAsync(MISSION_CHANNEL_ID, {
     name: "Mission alerts",
     description: "Study mission completion and progress alerts",
-    importance: Notifications.AndroidImportance.HIGH,
+    importance: AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 150, 250],
     lightColor: "#8B9CFF",
     sound: "default",
@@ -21,14 +25,14 @@ export async function configureNotificationChannels(): Promise<void> {
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
     name: "Study reminders",
     description: "Daily reminders to start a focused study session",
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
     sound: "default",
   });
 
   await Notifications.setNotificationChannelAsync(GENERAL_CHANNEL_ID, {
     name: "General updates",
     description: "General FocusOrbit updates",
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   });
 }
 
@@ -38,14 +42,14 @@ export async function requestNotificationPermission(): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (
     current.granted ||
-    current.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
+    current.ios?.status === IosAuthorizationStatus.PROVISIONAL
   ) {
     return true;
   }
   const requested = await Notifications.requestPermissionsAsync();
   return (
     requested.granted ||
-    requested.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
+    requested.ios?.status === IosAuthorizationStatus.PROVISIONAL
   );
 }
 
@@ -60,6 +64,24 @@ export async function showImmediateStudyNotification(): Promise<void> {
       sound: "default",
     },
     trigger: null,
+  });
+}
+
+export async function scheduleNotificationTest(): Promise<void> {
+  const permitted = await requestNotificationPermission();
+  if (!permitted) throw new Error("Notification permission was not granted.");
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "🛰️ FocusOrbit scheduled test",
+      body: "Your scheduled local notification is working.",
+      data: { screen: "/", source: "scheduled-test" },
+      sound: "default",
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 5,
+      ...(Platform.OS === "android" ? { channelId: GENERAL_CHANNEL_ID } : {}),
+    },
   });
 }
 

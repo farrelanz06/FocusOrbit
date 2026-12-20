@@ -12,27 +12,32 @@ interface Props {
 }
 
 export default function PlanetInfoCard({ apiId }: Props) {
-  const [info, setInfo] = useState<PlanetInfo | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [loadState, setLoadState] = useState<{
+    apiId: string;
+    reloadKey: number;
+    info: PlanetInfo | null;
+    errorMessage: string | null;
+  } | null>(null);
 
-  // Jalan lagi setiap planet ganti (apiId) atau tombol "Try again" ditekan
   useEffect(() => {
-    let cancelled = false; // cegah hasil request lama menimpa yang baru
-
-    setLoading(true);
-    setErrorMessage(null);
+    let cancelled = false;
 
     getPlanetInfo(apiId)
       .then((result) => {
-        if (!cancelled) setInfo(result.data);
+        if (!cancelled) {
+          setLoadState({ apiId, reloadKey, info: result.data, errorMessage: null });
+        }
       })
-      .catch((error: Error) => {
-        if (!cancelled) setErrorMessage(error.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadState({
+            apiId,
+            reloadKey,
+            info: null,
+            errorMessage: error instanceof Error ? error.message : "Could not load planet data.",
+          });
+        }
       });
 
     return () => {
@@ -40,17 +45,20 @@ export default function PlanetInfoCard({ apiId }: Props) {
     };
   }, [apiId, reloadKey]);
 
-  if (loading) return <Loading />;
+  const hasCurrentResult =
+    loadState?.apiId === apiId && loadState.reloadKey === reloadKey;
+  if (!hasCurrentResult) return <Loading />;
 
-  if (errorMessage !== null) {
+  if (loadState.errorMessage !== null) {
     return (
       <ErrorMessage
-        message={errorMessage}
-        onRetry={() => setReloadKey(reloadKey + 1)}
+        message={loadState.errorMessage}
+        onRetry={() => setReloadKey((current) => current + 1)}
       />
     );
   }
 
+  const info = loadState.info;
   if (info === null) return null;
 
   const tempText =

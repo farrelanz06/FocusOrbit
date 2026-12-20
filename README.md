@@ -54,3 +54,29 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Test notifications
+
+The notification screen is available from the Home screen using **NOTIFICATION TESTS**. Sign in first; the app needs valid `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` values in your local `.env`.
+
+### Local and scheduled notifications
+
+1. Open **NOTIFICATION TESTS** and grant notification permission when prompted.
+2. Tap **SEND LOCAL TEST NOTIFICATION** to test an immediate on-device notification.
+3. Tap **SCHEDULE TEST IN 5 SECONDS** to verify scheduled delivery without waiting for a reminder. Try it once with the app open and again with the app backgrounded. Tap the notification to verify it routes to Home.
+4. Tap **ENABLE DAILY REMINDER**, background the app, and verify delivery after 24 hours. Use **TURN REMINDER OFF** to cancel it.
+5. To test the mission-completion alert, start the shortest focus mission, background the app, and let its timer finish. Pause and resume a mission to verify its scheduled alert is cancelled and recreated for the remaining time. Tapping the completion notification should open the result screen.
+
+### Push token registration and remote push
+
+Remote push requires an Expo/EAS project ID and platform push credentials; these cannot be supplied by the app. Create or link your EAS project with `npx eas-cli@latest init`, then confirm the generated `projectId` is present at `expo.extra.eas.projectId` in `app.json`. Configure Android FCM v1 credentials and/or iOS APNs credentials in EAS, then create and install a development build:
+
+```bash
+npx eas-cli@latest build --profile development --platform android
+# or
+npx eas-cli@latest build --profile development --platform ios
+```
+
+Start Metro for the installed development build with `npx expo start --dev-client`. In the app, open **NOTIFICATION TESTS**, tap **REGISTER THIS DEVICE**, and then **SEND TEST PUSH**. Try with the app foregrounded and backgrounded, and tap the notification to verify Home routing. A physical device is recommended; Android emulators need Google Play services. Remote push is not available in Expo Go on Android. The token is held on the notification screen for this test session; this project does not currently store it in a backend for later or server-triggered notifications.
+
+See the [Expo Notifications SDK reference](https://docs.expo.dev/versions/v57.0.0/sdk/notifications/) and [push notification setup guide](https://docs.expo.dev/push-notifications/push-notifications-setup/) for platform credential details.

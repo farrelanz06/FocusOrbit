@@ -5,7 +5,7 @@ import { delay } from "../utils/delay";
 const BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
 
 // Masukkan API key BARU yang kamu dapatkan.
-const API_KEY = "e386ed65-fb28-4954-9bef-9cf7c17d9b6e";
+const API_KEY: string = "e386ed65-fb28-4954-9bef-9cf7c17d9b6e";
 
 // Membuat header untuk mengirim API key ke server.
 const buildHeaders = (): Record<string, string> => {

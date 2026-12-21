@@ -1,7 +1,7 @@
-import { Platform } from "react-native";
 import Constants from "expo-constants";
-import { IosAuthorizationStatus } from "expo-notifications";
 import * as Notifications from "expo-notifications";
+import { IosAuthorizationStatus } from "expo-notifications";
+import { Platform } from "react-native";
 import { configureNotificationChannels } from "./localNotificationService";
 
 export interface PushRegistrationResult {
@@ -12,22 +12,34 @@ export interface PushRegistrationResult {
 /** Register this installation with Expo Push Service on a supported native target. */
 export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
   if (Platform.OS !== "ios" && Platform.OS !== "android") {
-    throw new Error("Push token registration is supported only on iOS and Android.");
+    throw new Error(
+      "Push token registration is supported only on iOS and Android.",
+    );
   }
 
   await configureNotificationChannels();
   const current = await Notifications.getPermissionsAsync();
-  let granted = current.granted || current.ios?.status === IosAuthorizationStatus.PROVISIONAL;
+  let granted =
+    current.granted ||
+    current.ios?.status === IosAuthorizationStatus.PROVISIONAL;
   if (!granted) {
     const requested = await Notifications.requestPermissionsAsync();
-    granted = requested.granted || requested.ios?.status === IosAuthorizationStatus.PROVISIONAL;
+    granted =
+      requested.granted ||
+      requested.ios?.status === IosAuthorizationStatus.PROVISIONAL;
   }
-  if (!granted) throw new Error("Notification permission was denied. Enable it in device Settings.");
+  if (!granted)
+    throw new Error(
+      "Notification permission was denied. Enable it in device Settings.",
+    );
 
   const projectId =
-    Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    Constants.expoConfig?.extra?.eas?.projectId ??
+    Constants.easConfig?.projectId;
   if (!projectId) {
-    throw new Error("Expo projectId is missing. Run `eas init`, then add the generated projectId to app.json under expo.extra.eas.projectId.");
+    throw new Error(
+      "Expo projectId is missing. Run `eas init`, then add the generated projectId to app.json under expo.extra.eas.projectId.",
+    );
   }
 
   const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
@@ -36,7 +48,10 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
 
 /** Sends a test push through Expo. In production, call this from a trusted backend, not a client app. */
 export async function sendExpoPushTest(token: string): Promise<void> {
-  if (!token.startsWith("ExponentPushToken[") && !token.startsWith("ExpoPushToken[")) {
+  if (
+    !token.startsWith("ExponentPushToken[") &&
+    !token.startsWith("ExpoPushToken[")
+  ) {
     throw new Error("This does not look like a valid Expo push token.");
   }
   const response = await fetch("https://exp.host/--/api/v2/push/send", {
@@ -55,10 +70,13 @@ export async function sendExpoPushTest(token: string): Promise<void> {
       data: { screen: "/", source: "push-test" },
     }),
   });
-  if (!response.ok) throw new Error(`Expo Push Service returned HTTP ${response.status}.`);
+  if (!response.ok)
+    throw new Error(`Expo Push Service returned HTTP ${response.status}.`);
   const result = await response.json();
   const ticket = Array.isArray(result.data) ? result.data[0] : result.data;
   if (ticket?.status === "error") {
-    throw new Error(ticket.message ?? "Expo Push Service rejected the notification.");
+    throw new Error(
+      ticket.message ?? "Expo Push Service rejected the notification.",
+    );
   }
 }

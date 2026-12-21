@@ -15,7 +15,8 @@ export function getNotificationDestination(notification: Notification): Href {
       params: {
         task,
         planetId,
-        studyLocation: typeof data.studyLocation === "string" ? data.studyLocation : "",
+        studyLocation:
+          typeof data.studyLocation === "string" ? data.studyLocation : "",
         fileName: typeof data.fileName === "string" ? data.fileName : "",
         fileSize: typeof data.fileSize === "string" ? data.fileSize : "",
         fileType: typeof data.fileType === "string" ? data.fileType : "",
@@ -25,16 +26,23 @@ export function getNotificationDestination(notification: Notification): Href {
 
   if (screen === "/result") {
     const task = typeof data.task === "string" ? data.task : "";
-    const planetName = typeof data.planetName === "string" ? data.planetName : "";
+    const planetName =
+      typeof data.planetName === "string" ? data.planetName : "";
     const icon = typeof data.icon === "string" ? data.icon : "🪐";
     const duration = typeof data.duration === "string" ? data.duration : "";
     if (!task || !planetName || !duration) return "/";
-    return { pathname: "/result", params: { task, planetName, icon, duration } };
+    return {
+      pathname: "/result",
+      params: { task, planetName, icon, duration },
+    };
   }
   if (screen === "/push" || screen === "/") return screen as Href;
   return "/";
 }
 
-export function routeFromNotification(router: { push: (href: Href) => void }, notification: Notification): void {
+export function routeFromNotification(
+  router: { push: (href: Href) => void },
+  notification: Notification,
+): void {
   router.push(getNotificationDestination(notification));
 }

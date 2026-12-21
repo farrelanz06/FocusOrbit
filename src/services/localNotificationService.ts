@@ -1,13 +1,20 @@
+import * as Notifications from "expo-notifications";
 import {
+  AndroidAudioContentType,
+  AndroidAudioUsage,
   AndroidImportance,
   IosAuthorizationStatus,
 } from "expo-notifications";
-import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 export const MISSION_CHANNEL_ID = "mission-alerts";
 export const REMINDER_CHANNEL_ID = "study-reminders";
 export const GENERAL_CHANNEL_ID = "general-updates";
+
+const notificationAudioAttributes = {
+  usage: AndroidAudioUsage.NOTIFICATION,
+  contentType: AndroidAudioContentType.SONIFICATION,
+};
 
 /** Create Android channels before requesting permissions or scheduling alerts. */
 export async function configureNotificationChannels(): Promise<void> {
@@ -20,6 +27,7 @@ export async function configureNotificationChannels(): Promise<void> {
     vibrationPattern: [0, 250, 150, 250],
     lightColor: "#8B9CFF",
     sound: "default",
+    audioAttributes: notificationAudioAttributes,
   });
 
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
@@ -27,6 +35,7 @@ export async function configureNotificationChannels(): Promise<void> {
     description: "Daily reminders to start a focused study session",
     importance: AndroidImportance.DEFAULT,
     sound: "default",
+    audioAttributes: notificationAudioAttributes,
   });
 
   await Notifications.setNotificationChannelAsync(GENERAL_CHANNEL_ID, {

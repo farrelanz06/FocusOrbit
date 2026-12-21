@@ -2,10 +2,14 @@
 import { Alert, Button, Text, View } from "react-native";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { planets } from "../../data/planets";
-import { cancelScheduledNotification, scheduleMissionCompletionNotification } from "../../services/localNotificationService";
+import {
+  cancelScheduledNotification,
+  scheduleMissionCompletionNotification,
+  showMissionCompletionNotification,
+} from "../../services/localNotificationService";
 import { styles } from "../../styles/styles";
 
 const formatTime = (totalSeconds: number) => {
@@ -31,6 +35,8 @@ export default function Mission() {
   const [secondsLeft, setSecondsLeft] = useState((planet?.duration ?? 0) * 60);
   const [isRunning, setIsRunning] = useState(true);
   const [completionNotificationId, setCompletionNotificationId] = useState<string | null>(null);
+  const isDemoSkip = useRef(false);
+  const isCompleting = useRef(false);
 
   // useEffect #1: hitung mundur tiap 1 detik selama isRunning true
   useEffect(() => {
@@ -73,22 +79,49 @@ export default function Mission() {
 
   // useEffect #2: ketika waktu habis -> replace ke Result
   useEffect(() => {
-    if (planet && secondsLeft <= 0) {
-      void cancelScheduledNotification(completionNotificationId);
-      router.replace({
-        pathname: "/result",
-        params: {
-          task,
-          planetName: planet.name,
-          icon: planet.icon,
-          duration: String(planet.duration),
-          studyLocation: studyLocation ?? "",
-          fileName: fileName ?? "",
-          fileSize: fileSize ?? "",
-          fileType: fileType ?? "",
-        },
-      });
-    }
+    if (!planet || secondsLeft > 0 || isCompleting.current) return;
+    isCompleting.current = true;
+
+    const finishMission = async () => {
+      try {
+        if (isDemoSkip.current) {
+          await cancelScheduledNotification(completionNotificationId);
+          await showMissionCompletionNotification(task ?? "your study task", {
+            planetName: planet.name,
+            icon: planet.icon,
+            duration: planet.duration,
+          });
+        } else if (!completionNotificationId) {
+          await showMissionCompletionNotification(task ?? "your study task", {
+            planetName: planet.name,
+            icon: planet.icon,
+            duration: planet.duration,
+          });
+        }
+      } catch (error) {
+        console.warn("Could not display mission completion notification", error);
+        Alert.alert(
+          "Mission complete",
+          "Your timer has finished, but the notification could not be displayed. Check notification permission in device Settings.",
+        );
+      } finally {
+        router.replace({
+          pathname: "/result",
+          params: {
+            task,
+            planetName: planet.name,
+            icon: planet.icon,
+            duration: String(planet.duration),
+            studyLocation: studyLocation ?? "",
+            fileName: fileName ?? "",
+            fileSize: fileSize ?? "",
+            fileType: fileType ?? "",
+          },
+        });
+      }
+    };
+
+    void finishMission();
   }, [
     secondsLeft,
     planet,
@@ -181,7 +214,10 @@ export default function Mission() {
         <Button
           title="Skip to finish (demo)"
           color="#687493"
-          onPress={() => setSecondsLeft(0)}
+          onPress={() => {
+            isDemoSkip.current = true;
+            setSecondsLeft(0);
+          }}
         />
       </View>
     </View>

@@ -95,25 +95,44 @@ export async function scheduleMissionCompletionNotification(
   if (!permitted) return null;
 
   return Notifications.scheduleNotificationAsync({
-    content: {
-      title: "🚀 Mission complete!",
-      body: `Your focus session for “${task}” has finished. Great work, astronaut!`,
-      sound: "default",
-      data: {
-        screen: "/result",
-        source: "local-mission",
-        task,
-        planetName: mission.planetName,
-        icon: mission.icon,
-        duration: String(mission.duration),
-      },
-    },
+    content: getMissionCompletionContent(task, mission),
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: Math.max(1, Math.ceil(secondsRemaining)),
       ...(Platform.OS === "android" ? { channelId: MISSION_CHANNEL_ID } : {}),
     },
   });
+}
+
+export async function showMissionCompletionNotification(
+  task: string,
+  mission: { planetName: string; icon: string; duration: number },
+): Promise<void> {
+  const permitted = await requestNotificationPermission();
+  if (!permitted) throw new Error("Notification permission was not granted.");
+  await Notifications.scheduleNotificationAsync({
+    content: getMissionCompletionContent(task, mission),
+    trigger: null,
+  });
+}
+
+function getMissionCompletionContent(
+  task: string,
+  mission: { planetName: string; icon: string; duration: number },
+): Notifications.NotificationContentInput {
+  return {
+    title: "🚀 Timer finished!",
+    body: `Your learning task “${task}” is finished. Great work, astronaut!`,
+    sound: "default",
+    data: {
+      screen: "/result",
+      source: "local-mission",
+      task,
+      planetName: mission.planetName,
+      icon: mission.icon,
+      duration: String(mission.duration),
+    },
+  };
 }
 
 export async function cancelScheduledNotification(

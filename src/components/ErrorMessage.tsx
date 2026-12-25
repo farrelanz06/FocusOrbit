@@ -9,7 +9,7 @@ interface Props {
 export default function ErrorMessage({ message, onRetry }: Props) {
   return (
     <View style={s.box}>
-      <Text style={s.text}>📡 Signal lost: {message}</Text>
+      <Text style={s.text}>Signal lost: {message}</Text>
       <Button title="Try again" onPress={onRetry} />
     </View>
   );

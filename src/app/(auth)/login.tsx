@@ -7,10 +7,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
 
@@ -61,7 +64,7 @@ export default function Login() {
         if (error) throw error;
 
         Alert.alert(
-          "Welcome aboard! 🚀",
+          "Welcome aboard!",
           data.session
             ? `Callsign ${cleanCallsign} is registered.`
             : "Registration successful. Confirm your email, then sign in.",
@@ -91,118 +94,174 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={s.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <Text style={s.title}>🚀 Focus Orbit</Text>
-      <Text style={s.subtitle}>
-        {isRegistering
-          ? "Enlist as a new astronaut"
-          : "Sign in to your cockpit"}
-      </Text>
-
-      {!isSupabaseConfigured && (
-        <Text accessibilityRole="alert" style={s.configNotice}>
-          Login needs Supabase settings. Add the two EXPO_PUBLIC values to the
-          project-root .env file, then restart Expo.
-        </Text>
-      )}
-
-      <TextInput
-        style={s.input}
-        placeholder="Email"
-        placeholderTextColor="#7F8BB5"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-
-      {isRegistering && (
-        <TextInput
-          style={s.input}
-          placeholder="Callsign (example: ShadowRunner)"
-          placeholderTextColor="#7F8BB5"
-          value={callsign}
-          onChangeText={setCallsign}
-          autoCapitalize="none"
-        />
-      )}
-
-      <TextInput
-        style={s.input}
-        placeholder="Password"
-        placeholderTextColor="#7F8BB5"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-      />
-
-      {loading ? (
-        <ActivityIndicator size="large" color="#38BDF8" style={s.loader} />
-      ) : (
-        <Pressable
-          style={[s.button, !isSupabaseConfigured && s.disabledButton]}
-          onPress={handleAuth}
-          disabled={loading}
-        >
-          <Text style={s.buttonText}>
-            {isRegistering ? "ENLIST AS ASTRONAUT" : "AUTHENTICATE & LAUNCH"}
-          </Text>
-        </Pressable>
-      )}
-
-      <Pressable
-        onPress={() => setIsRegistering(!isRegistering)}
-        disabled={loading}
+    <SafeAreaView style={s.safeArea} edges={["top", "bottom"]}>
+      <KeyboardAvoidingView
+        style={s.screen}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
       >
-        <Text style={s.toggle}>
-          {isRegistering
-            ? "Already enlisted? Sign in here"
-            : "New here? Register here"}
-        </Text>
-      </Pressable>
-    </KeyboardAvoidingView>
+        <ScrollView
+          contentContainerStyle={s.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <View style={s.content}>
+            <View style={s.brandMark}>
+              <Text style={s.brandGlyph}>◎</Text>
+            </View>
+            <Text style={s.kicker}>FOCUSORBIT STUDY CLUB</Text>
+            <Text style={s.title}>Focus Orbit</Text>
+            <Text style={s.subtitle}>
+              {isRegistering
+                ? "Make a little space for your goals."
+                : "Come back to your next small win."}
+            </Text>
+
+            {!isSupabaseConfigured && (
+              <Text accessibilityRole="alert" style={s.configNotice}>
+                Login needs Supabase settings. Add the two EXPO_PUBLIC values to
+                the project-root .env file, then restart Expo.
+              </Text>
+            )}
+
+            <TextInput
+              style={s.input}
+              placeholder="Email"
+              placeholderTextColor="#7F8BB5"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+
+            {isRegistering && (
+              <TextInput
+                style={s.input}
+                placeholder="Callsign (example: ShadowRunner)"
+                placeholderTextColor="#7F8BB5"
+                value={callsign}
+                onChangeText={setCallsign}
+                autoCapitalize="none"
+              />
+            )}
+
+            <TextInput
+              style={s.input}
+              placeholder="Password"
+              placeholderTextColor="#7F8BB5"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+
+            {loading ? (
+              <ActivityIndicator
+                size="large"
+                color="#38BDF8"
+                style={s.loader}
+              />
+            ) : (
+              <Pressable
+                style={[s.button, !isSupabaseConfigured && s.disabledButton]}
+                onPress={handleAuth}
+                disabled={loading}
+              >
+                <Text style={s.buttonText}>
+                  {isRegistering
+                    ? "ENLIST AS ASTRONAUT"
+                    : "AUTHENTICATE & LAUNCH"}
+                </Text>
+              </Pressable>
+            )}
+
+            <Pressable
+              onPress={() => setIsRegistering(!isRegistering)}
+              disabled={loading}
+            >
+              <Text style={s.toggle}>
+                {isRegistering
+                  ? "Already enlisted? Sign in here"
+                  : "New here? Register here"}
+              </Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  container: {
-    flex: 1,
+  safeArea: { flex: 1, backgroundColor: "#091326" },
+  screen: { flex: 1, backgroundColor: "#091326" },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#0B1026",
+    paddingHorizontal: 22,
+    paddingVertical: 28,
+  },
+  content: {
+    width: "100%",
+    maxWidth: 440,
+    alignSelf: "center",
+    padding: 23,
+    borderRadius: 27,
+    backgroundColor: "#111F35",
+    borderWidth: 1,
+    borderColor: "#263A54",
+  },
+  brandMark: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#19364A",
+    borderWidth: 1,
+    borderColor: "#477D85",
+    marginBottom: 15,
+  },
+  brandGlyph: { color: "#9DE2DE", fontSize: 38, lineHeight: 44 },
+  kicker: {
+    color: "#7BCFD0",
+    textAlign: "center",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 2,
   },
   title: {
     fontSize: 30,
-    fontWeight: "bold",
-    color: "white",
+    fontWeight: "800",
+    color: "#F3F5FA",
     textAlign: "center",
   },
   subtitle: {
-    color: "#B8C0D9",
+    color: "#AAB9CC",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 28,
   },
   input: {
-    backgroundColor: "#171E3D",
-    color: "white",
-    borderRadius: 10,
-    padding: 14,
+    backgroundColor: "#0B172A",
+    color: "#F4F6FB",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#293D57",
+    padding: 15,
+    minHeight: 52,
     marginBottom: 14,
   },
   button: {
-    backgroundColor: "#8B5CF6",
-    borderRadius: 10,
-    padding: 15,
+    backgroundColor: "#83D3D0",
+    borderRadius: 15,
+    padding: 16,
     alignItems: "center",
     marginTop: 6,
   },
-  buttonText: { color: "white", fontWeight: "bold" },
+  buttonText: { color: "#0B1724", fontWeight: "800", letterSpacing: 0.4 },
   disabledButton: { opacity: 0.65 },
   configNotice: {
     color: "#FBBF24",
@@ -211,5 +270,5 @@ const s = StyleSheet.create({
     marginBottom: 18,
   },
   loader: { marginTop: 10 },
-  toggle: { color: "#38BDF8", textAlign: "center", marginTop: 20 },
+  toggle: { color: "#79D7D2", textAlign: "center", marginTop: 20 },
 });

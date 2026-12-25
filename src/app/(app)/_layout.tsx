@@ -14,7 +14,7 @@ export default function AppLayout() {
       <Stack.Screen
         name="mission"
         options={{
-          title: "Mission Control",
+          headerShown: false,
           headerBackVisible: false, // keluar hanya lewat tombol Abort
           gestureEnabled: false,
         }}
@@ -27,13 +27,9 @@ export default function AppLayout() {
           gestureEnabled: false,
         }}
       />
-      <Stack.Screen
-        name="location"
-        options={{ title: "Mission Coordinates" }}
-      />
-      <Stack.Screen name="documents" options={{ title: "Mission Files" }} />
-      <Stack.Screen name="camera" options={{ title: "Mission Camera" }} />
       <Stack.Screen name="push" options={{ title: "Notifications" }} />
+      <Stack.Screen name="history" options={{ title: "Study History" }} />
+      <Stack.Screen name="creator" options={{ title: "Creator Studio" }} />
     </Stack>
   );
 }

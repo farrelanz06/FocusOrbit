@@ -1,11 +1,11 @@
-import { ApiResponse } from "../types/api";
+﻿import { ApiResponse } from "../types/api";
 import { PlanetInfo, PlanetInfoRaw } from "../types/planetInfo";
 import { delay } from "../utils/delay";
 
 const BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
 
-// Masukkan API key BARU yang kamu dapatkan.
-const API_KEY: string = "e386ed65-fb28-4954-9bef-9cf7c17d9b6e";
+// Expo public values are injected from the local/EAS environment at build time.
+const API_KEY = process.env.EXPO_PUBLIC_PLANET_API_KEY?.trim() ?? "";
 
 // Membuat header untuk mengirim API key ke server.
 const buildHeaders = (): Record<string, string> => {

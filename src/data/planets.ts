@@ -4,15 +4,13 @@ export const planets: Planet[] = [
   {
     id: 1,
     name: "Moon",
-    icon: "🌙",
-    duration: 15,
-    description: "Short focus session for quick learning.",
+    duration: 1,
+    description: "A short reset for one small learning goal.",
     apiId: "lune",
   },
   {
     id: 2,
     name: "Mars",
-    icon: "🔴",
     duration: 25,
     description: "Standard focus session for studying.",
     apiId: "mars",
@@ -20,9 +18,22 @@ export const planets: Planet[] = [
   {
     id: 3,
     name: "Jupiter",
-    icon: "🪐",
     duration: 45,
     description: "Long focus session for deep learning.",
     apiId: "jupiter",
   },
 ];
+
+export function findPlanetById(id: number): Planet | undefined {
+  for (const planet of planets) {
+    if (planet.id === id) return planet;
+  }
+  return undefined;
+}
+
+export function findPlanetByName(name: string): Planet | undefined {
+  for (const planet of planets) {
+    if (planet.name === name) return planet;
+  }
+  return undefined;
+}

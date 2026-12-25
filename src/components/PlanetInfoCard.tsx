@@ -26,7 +26,12 @@ export default function PlanetInfoCard({ apiId }: Props) {
     getPlanetInfo(apiId)
       .then((result) => {
         if (!cancelled) {
-          setLoadState({ apiId, reloadKey, info: result.data, errorMessage: null });
+          setLoadState({
+            apiId,
+            reloadKey,
+            info: result.data,
+            errorMessage: null,
+          });
         }
       })
       .catch((error: unknown) => {
@@ -35,7 +40,10 @@ export default function PlanetInfoCard({ apiId }: Props) {
             apiId,
             reloadKey,
             info: null,
-            errorMessage: error instanceof Error ? error.message : "Could not load planet data.",
+            errorMessage:
+              error instanceof Error
+                ? error.message
+                : "Could not load planet data.",
           });
         }
       });
@@ -68,7 +76,7 @@ export default function PlanetInfoCard({ apiId }: Props) {
 
   return (
     <View style={s.card}>
-      <Text style={s.title}>🛰️ Mission Data: {info.englishName}</Text>
+      <Text style={s.title}>Mission data: {info.englishName}</Text>
       <Text style={s.row}>Gravity: {info.gravity} m/s²</Text>
       <Text style={s.row}>Radius: {info.meanRadius} km</Text>
       <Text style={s.row}>Orbit period: {info.orbitDays} days</Text>

@@ -28,12 +28,11 @@ export function getNotificationDestination(notification: Notification): Href {
     const task = typeof data.task === "string" ? data.task : "";
     const planetName =
       typeof data.planetName === "string" ? data.planetName : "";
-    const icon = typeof data.icon === "string" ? data.icon : "🪐";
     const duration = typeof data.duration === "string" ? data.duration : "";
     if (!task || !planetName || !duration) return "/";
     return {
       pathname: "/result",
-      params: { task, planetName, icon, duration },
+      params: { task, planetName, duration },
     };
   }
   if (screen === "/push" || screen === "/") return screen as Href;

@@ -17,6 +17,12 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
     );
   }
 
+  if (Platform.OS === "android" && Constants.expoGoConfig) {
+    throw new Error(
+      "Android remote push notifications require a FocusOrbit development build. Expo Go can still receive local study reminders.",
+    );
+  }
+
   await configureNotificationChannels();
   const current = await Notifications.getPermissionsAsync();
   let granted =
@@ -44,39 +50,4 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
 
   const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
   return { token, platform: Platform.OS };
-}
-
-/** Sends a test push through Expo. In production, call this from a trusted backend, not a client app. */
-export async function sendExpoPushTest(token: string): Promise<void> {
-  if (
-    !token.startsWith("ExponentPushToken[") &&
-    !token.startsWith("ExpoPushToken[")
-  ) {
-    throw new Error("This does not look like a valid Expo push token.");
-  }
-  const response = await fetch("https://exp.host/--/api/v2/push/send", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Accept-encoding": "gzip, deflate",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      to: token,
-      title: "🛰️ FocusOrbit connection test",
-      body: "Your device is connected to the FocusOrbit push service.",
-      sound: "default",
-      priority: "high",
-      data: { screen: "/", source: "push-test" },
-    }),
-  });
-  if (!response.ok)
-    throw new Error(`Expo Push Service returned HTTP ${response.status}.`);
-  const result = await response.json();
-  const ticket = Array.isArray(result.data) ? result.data[0] : result.data;
-  if (ticket?.status === "error") {
-    throw new Error(
-      ticket.message ?? "Expo Push Service rejected the notification.",
-    );
-  }
 }

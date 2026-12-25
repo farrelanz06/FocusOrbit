@@ -54,15 +54,15 @@
       "reactCompiler": true
     },
     "extra": {
-      "eas": {
-        "projectId": "b5952c8d-42df-4582-b943-c96d888120e2"
-      },
       "router": {
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "60ab9b8f-dfbe-4754-81cf-d8ae0b8ecc3e"
       }
     },
-    "owner": "razky06"
+    "owner": "farrelanz"
   }
 }
